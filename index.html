@@ -507,32 +507,56 @@
             justify-content: center;
         }
 
-        /* Tabs Segmentados (Login / Registro) */
+        /* Tabs Segmentados MD3 (Login / Registro) */
         .md3-tabs {
-            display: flex;
-            gap: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
             padding: 0 20px 18px;
         }
 
         .tab-btn {
-            flex: 1;
-            background-color: var(--bg-card);
+            min-height: 48px;
+            background-color: transparent;
             color: var(--text-secondary);
-            border: none;
-            border-radius: var(--radius-pill);
-            padding: 12px 10px;
-            font-size: 13px;
-            font-weight: 700;
+            border: 1px solid var(--border-input);
+            border-radius: 0;
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .tab-btn:first-child {
+            border-radius: 20px 0 0 20px;
+        }
+
+        .tab-btn:last-child {
+            border-radius: 0 20px 20px 0;
+            border-left: none;
         }
 
         .tab-btn.active {
-            background-color: var(--btn-primary);
+            background-color: var(--md-sys-color-surface-container-high);
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .md3-tabs .tab-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.04);
             color: var(--text-primary);
+            transform: none;
+        }
+
+        .md3-tabs .tab-btn:active {
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         .auth-form {
@@ -627,6 +651,30 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+        }
+
+        /* Botones filled de autenticación: especificación MD3 (48dp, radio 20dp) */
+        .auth-form .md3-btn-primary {
+            height: 48px;
+            min-height: 48px;
+            padding: 0 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            gap: 10px;
+            box-shadow: none;
+        }
+
+        .auth-form .md3-btn-primary:hover {
+            background-color: var(--btn-primary-hover);
+            transform: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-form .md3-btn-primary:active {
+            transform: scale(0.99) !important;
+            box-shadow: none !important;
         }
 
         /* Zona de Alerta SOS (M3 Error Container) */
@@ -957,6 +1005,218 @@
         .md3-toast.show {
             display: flex;
         }
+
+        /* =========================================================
+           MODAL: TÉRMINOS Y CONDICIONES (VERSIÓN MÓVIL WEB)
+           ========================================================= */
+        .terms-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 500;
+        }
+
+        .terms-modal.active {
+            display: flex;
+        }
+
+        .terms-dialog {
+            width: 100%;
+            max-width: 430px;
+            max-height: 90vh;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-input);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        }
+
+        .terms-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border-input);
+            background-color: var(--bg-input-nav);
+        }
+
+        .terms-header-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(0, 242, 254, 0.12);
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .terms-header-icon .material-symbols-rounded {
+            font-size: 22px;
+        }
+
+        .terms-close {
+            margin-left: auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .terms-close:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .terms-body {
+            padding: 18px;
+            overflow-y: auto;
+            min-height: 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .terms-body h3 {
+            color: var(--text-primary);
+            font-size: 14px;
+            margin: 16px 0 6px;
+        }
+
+        .terms-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .terms-body p {
+            margin-bottom: 10px;
+        }
+
+        .terms-body ul {
+            margin: 0 0 12px 18px;
+        }
+
+        .terms-body li {
+            margin-bottom: 6px;
+        }
+
+        .terms-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border-input);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: var(--bg-input-nav);
+        }
+
+        .terms-footer .md3-btn-primary {
+            width: auto !important;
+            height: 44px;
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+        }
+
+        .terms-link {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .terms-link:hover {
+            filter: brightness(1.15);
+        }
+
+        .terms-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 4px 0 2px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .terms-check input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .terms-check-box {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .terms-check-box .material-symbols-rounded {
+            font-size: 16px;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .terms-check input:checked+.terms-check-box {
+            background-color: var(--btn-primary);
+            border-color: var(--btn-primary);
+        }
+
+        .terms-check input:checked+.terms-check-box .material-symbols-rounded {
+            opacity: 1;
+            transform: scale(1);
+            color: #FFFFFF;
+        }
+
+        .terms-check input:focus-visible+.terms-check-box {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
+        }
+
+        .auth-legal {
+            margin-top: 18px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .terms-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            padding: 14px 0;
+            font: inherit;
+        }
+
+        .terms-arrow {
+            margin-left: auto;
+            color: var(--text-secondary);
+        }
     </style>
 </head>
 
@@ -973,14 +1233,14 @@
                 <p class="subtitle">Tu tranquilidad empieza aquí</p>
             </header>
 
-            <div class="md3-tabs">
-                <button type="button" class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')">
-                    <span class="material-symbols-rounded" style="font-size:18px;">login</span>
-                    INICIAR SESIÓN
+            <div class="md3-tabs" role="tablist" aria-label="Acceso a la cuenta">
+                <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true"
+                    onclick="switchAuthTab('login')">
+                    Iniciar sesión
                 </button>
-                <button type="button" class="tab-btn" id="tab-register" onclick="switchAuthTab('register')">
-                    <span class="material-symbols-rounded" style="font-size:18px;">person_add</span>
-                    CREAR CUENTA
+                <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false"
+                    onclick="switchAuthTab('register')">
+                    Crear cuenta
                 </button>
             </div>
 
@@ -1003,8 +1263,7 @@
                         <p class="text-cyan text-sm" style="text-align:right; cursor:pointer;"
                             onclick="showToast('Recuperación de contraseña enviada')">¿Olvidaste tu contraseña?</p>
                         <button type="submit" class="md3-btn-primary mt-16">
-                            <span class="material-symbols-rounded">login</span>
-                            INICIAR SESIÓN
+                            Iniciar sesión
                         </button>
                     </form>
                 </div>
@@ -1034,12 +1293,30 @@
                             <input type="password" id="reg-password" placeholder=" " required>
                             <label>Contraseña de seguridad</label>
                         </div>
+
+                        <label class="terms-check" for="reg-terms">
+                            <input type="checkbox" id="reg-terms">
+                            <span class="terms-check-box" aria-hidden="true">
+                                <span class="material-symbols-rounded">check</span>
+                            </span>
+                            <span class="text-secondary text-xs">
+                                Acepto los
+                                <span class="terms-link" role="button" tabindex="0"
+                                    onclick="event.preventDefault(); event.stopPropagation(); openTermsModal();">Términos y Condiciones</span>
+                                de la versión móvil web de SEGURIDAD SOS.
+                            </span>
+                        </label>
+
                         <button type="submit" class="md3-btn-primary mt-16">
-                            <span class="material-symbols-rounded">shield</span>
-                            CREAR MI CUENTA SOS
+                            Crear mi cuenta SOS
                         </button>
                     </form>
                 </div>
+
+                <p class="auth-legal text-secondary text-xs">
+                    Al iniciar sesión o crear una cuenta aceptas nuestros
+                    <span class="terms-link" role="button" tabindex="0" onclick="openTermsModal();">Términos y Condiciones</span>.
+                </p>
             </div>
         </section>
 
@@ -1222,6 +1499,15 @@
                             <div class="text-secondary text-xs">Configuración habilitada</div>
                         </div>
                     </div>
+                    <button type="button" class="md3-list-item" onclick="openTermsModal()"
+                        style="width:100%; background:none; border:none; color:inherit; cursor:pointer; text-align:left; font:inherit;">
+                        <span class="material-symbols-rounded text-cyan">gavel</span>
+                        <div>
+                            <div style="font-weight:700;">Términos y Condiciones</div>
+                            <div class="text-secondary text-xs">Versión móvil web · 30/11/2026</div>
+                        </div>
+                        <span class="material-symbols-rounded terms-arrow">chevron_right</span>
+                    </button>
                 </div>
 
                 <button type="button" class="md3-btn-secondary mt-24" onclick="logout()">
@@ -1247,6 +1533,102 @@
                 <span>Ajustes</span>
             </div>
         </nav>
+
+        <!-- =========================================================
+             MODAL DE TÉRMINOS Y CONDICIONES (VERSIÓN MÓVIL WEB)
+             ========================================================= -->
+        <div id="terms-modal" class="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-title"
+            onclick="handleTermsBackdrop(event)">
+            <div class="terms-dialog">
+                <header class="terms-header">
+                    <div class="terms-header-icon">
+                        <span class="material-symbols-rounded">gavel</span>
+                    </div>
+                    <div>
+                        <h2 id="terms-title" style="font-size:17px;">Términos y Condiciones</h2>
+                        <p class="text-secondary text-xs">Versión móvil web · 30/11/2026</p>
+                    </div>
+                    <button type="button" class="icon-btn terms-close" onclick="closeTermsModal()" aria-label="Cerrar">
+                        <span class="material-symbols-rounded">close</span>
+                    </button>
+                </header>
+
+                <div class="terms-body">
+                    <h3>1. Aceptación de los términos</h3>
+                    <p>Al usar la versión móvil web de <strong>SEGURIDAD SOS (VIGÍA SOS)</strong> desde tu navegador
+                        aceptas estos Términos y Condiciones. Si no estás de acuerdo, no debes usar el servicio. Debes
+                        ser mayor de edad o contar con autorización de tu representante legal.</p>
+
+                    <h3>2. Descripción del servicio móvil web</h3>
+                    <p>Esta versión permite iniciar sesión, activar alertas SOS, consultar cámaras y gestionar tu perfil
+                        desde el navegador de un teléfono. El servicio se presta "tal cual" y puede variar según el
+                        navegador, la conexión móvil y el sistema operativo del dispositivo.</p>
+
+                    <h3>3. Cuenta y seguridad</h3>
+                    <p>Eres responsable de la veracidad de tus datos y de mantener la confidencialidad de tu contraseña.
+                        No compartas tus credenciales ni dejes sesiones abiertas en dispositivos ajenos. Notifica
+                        cualquier acceso no autorizado a <strong>soporte@vigia.local</strong>.</p>
+
+                    <h3>4. Permisos del navegador y del dispositivo</h3>
+                    <p>Para algunas funciones el navegador puede solicitar acceso a ubicación, notificaciones, cámara o
+                        micrófono. Puedes revocarlos desde la configuración del navegador o del teléfono; sin embargo,
+                        funciones como el envío de GPS o las notificaciones de emergencia podrían dejar de funcionar.</p>
+
+                    <h3>5. Uso responsable y prohibiciones</h3>
+                    <p>Debes usar la versión móvil web únicamente para fines personales y de seguridad legítimos. Queda
+                        prohibido:</p>
+                    <ul>
+                        <li>Vigilar a personas sin su consentimiento o realizar actividades ilícitas.</li>
+                        <li>Intentar acceder a cuentas, cámaras o datos de terceros.</li>
+                        <li>Copiar, modificar o distribuir el software sin autorización.</li>
+                        <li>Enviar alertas falsas o abusar de los servicios de emergencia.</li>
+                    </ul>
+
+                    <h3>6. Alertas SOS y límites del servicio</h3>
+                    <p>Las alertas dependen de la batería, la cobertura móvil, el GPS, el navegador y la disponibilidad
+                        de terceros. Esta versión <strong>no sustituye a los servicios públicos de emergencia</strong>
+                        (911 u otros). Ante un riesgo inmediato, llama directamente a la autoridad competente.</p>
+
+                    <h3>7. Datos personales y privacidad</h3>
+                    <p>Tratamos datos de identificación, contacto, ubicación y registros de uso para autenticarte,
+                        enviar alertas y mejorar el servicio. No vendemos tus datos. Puedes solicitar acceso,
+                        corrección o eliminación escribiendo a <strong>soporte@vigia.local</strong>.</p>
+
+                    <h3>8. Datos móviles, batería y almacenamiento</h3>
+                    <p>El uso de GPS, notificaciones y contenido multimedia puede consumir datos móviles y batería. Es
+                        responsabilidad del usuario contar con un plan de datos y mantener el dispositivo cargado.
+                        También puedes borrar los datos del sitio desde tu navegador.</p>
+
+                    <h3>9. Propiedad intelectual</h3>
+                    <p>El nombre, logotipos, diseño, código y contenidos de SEGURIDAD SOS son propiedad de sus titulares.
+                        No se concede ninguna licencia distinta a la de usar la versión móvil web conforme a estos
+                        términos.</p>
+
+                    <h3>10. Disponibilidad y limitación de responsabilidad</h3>
+                    <p>El servicio puede interrumpirse por mantenimiento, fallos de red o causas ajenas a nuestro
+                        control. En la medida permitida por la ley, no somos responsables por daños indirectos, pérdida
+                        de datos o uso indebido. Nada aquí limita los derechos que la ley te reconoce como consumidor.</p>
+
+                    <h3>11. Suspensión y cancelación</h3>
+                    <p>Podemos suspender o cancelar el acceso si se incumplen estos términos o si existe un riesgo para
+                        otros usuarios. Puedes dejar de usar el servicio y solicitar la eliminación de tu cuenta en
+                        cualquier momento.</p>
+
+                    <h3>12. Cambios y contacto</h3>
+                    <p>Podemos actualizar estos términos; la versión vigente se mostrará con su fecha. El uso continuado
+                        después de un cambio implica su aceptación. Dudas o solicitudes:
+                        <strong>soporte@vigia.local</strong>.</p>
+                </div>
+
+                <footer class="terms-footer">
+                    <p class="text-secondary text-xs">Al usar esta versión aceptas los términos.</p>
+                    <button type="button" class="md3-btn-primary" onclick="acceptTermsFromModal()">
+                        <span class="material-symbols-rounded">check</span>
+                        Entendido
+                    </button>
+                </footer>
+            </div>
+        </div>
 
         <!-- OVERLAY ALERTA SOS -->
         <div id="alert-overlay" class="alert-overlay">
@@ -1289,8 +1671,12 @@
         };
 
         function switchAuthTab(type) {
-            document.getElementById('tab-login').classList.toggle('active', type === 'login');
-            document.getElementById('tab-register').classList.toggle('active', type === 'register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            tabLogin.classList.toggle('active', type === 'login');
+            tabRegister.classList.toggle('active', type === 'register');
+            tabLogin.setAttribute('aria-selected', type === 'login' ? 'true' : 'false');
+            tabRegister.setAttribute('aria-selected', type === 'register' ? 'true' : 'false');
             document.getElementById('form-login').classList.toggle('active', type === 'login');
             document.getElementById('form-register').classList.toggle('active', type === 'register');
         }
@@ -1318,6 +1704,20 @@
                 if (!phone) { triggerFieldShake('reg-phone'); showToast('Ingresa tu teléfono'); return; }
                 if (!email) { triggerFieldShake('reg-email'); showToast('Ingresa tu correo electrónico'); return; }
                 if (!password) { triggerFieldShake('reg-password'); showToast('Ingresa una contraseña'); return; }
+
+                const termsCheck = document.getElementById('reg-terms');
+                if (!termsCheck || !termsCheck.checked) {
+                    showToast('Debes aceptar los Términos y Condiciones');
+                    const termsLabel = document.querySelector('.terms-check');
+                    if (termsLabel) {
+                        termsLabel.classList.remove('shake-error');
+                        void termsLabel.offsetWidth;
+                        termsLabel.classList.add('shake-error');
+                        setTimeout(() => termsLabel.classList.remove('shake-error'), 450);
+                        termsLabel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
 
                 try {
                     const resp = await fetch('http://localhost:5000/api/register', {
@@ -1421,9 +1821,50 @@
         function logout() {
             const passInputs = document.querySelectorAll('input[type="password"]');
             passInputs.forEach(i => i.value = '');
+            const termsCheck = document.getElementById('reg-terms');
+            if (termsCheck) termsCheck.checked = false;
             navigateTo('auth-screen', 'backward');
             showToast('Has cerrado sesión con éxito');
         }
+
+        // =========================================================================
+        // MODAL DE TÉRMINOS Y CONDICIONES (VERSIÓN MÓVIL WEB)
+        // =========================================================================
+        function openTermsModal() {
+            const modal = document.getElementById('terms-modal');
+            if (!modal) return;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            const body = modal.querySelector('.terms-body');
+            if (body) body.scrollTop = 0;
+            const closeBtn = modal.querySelector('.terms-close');
+            if (closeBtn) closeBtn.focus({ preventScroll: true });
+        }
+
+        function closeTermsModal() {
+            const modal = document.getElementById('terms-modal');
+            if (!modal) return;
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function handleTermsBackdrop(event) {
+            if (event.target === event.currentTarget) closeTermsModal();
+        }
+
+        function acceptTermsFromModal() {
+            const termsCheck = document.getElementById('reg-terms');
+            if (termsCheck) termsCheck.checked = true;
+            closeTermsModal();
+            showToast('Términos y Condiciones aceptados');
+        }
+
+        document.addEventListener('keydown', (event) => {
+            const modal = document.getElementById('terms-modal');
+            if (event.key === 'Escape' && modal && modal.classList.contains('active')) {
+                closeTermsModal();
+            }
+        });
 
         function showToast(msg) {
             const toast = document.getElementById('md3-toast');

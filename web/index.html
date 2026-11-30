@@ -190,31 +190,54 @@
             padding: 44px 42px;
         }
 
+        /* Pestañas de autenticación: botón segmentado MD3 */
         .md3-tabs {
-            display: flex;
-            gap: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             margin-bottom: 24px;
+            border: 1px solid var(--border-input);
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: transparent;
         }
 
         .tab-btn {
-            flex: 1;
-            background-color: var(--bg-card);
+            min-height: 48px;
+            background-color: transparent;
             color: var(--text-secondary);
             border: none;
-            border-radius: var(--radius-pill);
-            padding: 12px 16px;
-            font-size: 13px;
-            font-weight: 700;
+            border-radius: 0;
+            padding: 0 16px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            transition: background-color 0.18s ease, color 0.18s ease;
+        }
+
+        .tab-btn + .tab-btn {
+            border-left: 1px solid var(--border-input);
         }
 
         .tab-btn.active {
-            background-color: var(--btn-primary);
+            background-color: var(--md-sys-color-surface-container-high);
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .md3-tabs .tab-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.04);
             color: var(--text-primary);
+            transform: none;
+        }
+
+        .md3-tabs .tab-btn:active {
+            transform: none !important;
+            box-shadow: none !important;
         }
 
         .auth-form {
@@ -303,6 +326,30 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+        }
+
+        /* Botones filled de autenticación: especificación MD3 (48dp, radio 20dp) */
+        .auth-form .md3-btn-primary {
+            height: 48px;
+            min-height: 48px;
+            padding: 0 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.1px;
+            gap: 10px;
+            box-shadow: none;
+        }
+
+        .auth-form .md3-btn-primary:hover {
+            background-color: var(--btn-primary-hover);
+            transform: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-form .md3-btn-primary:active {
+            transform: scale(0.99) !important;
+            box-shadow: none !important;
         }
 
         /* =========================================================
@@ -982,6 +1029,233 @@
             display: flex;
         }
 
+        /* =========================================================
+           MODAL: TÉRMINOS Y CONDICIONES (VERSIÓN WEB)
+           ========================================================= */
+        .terms-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 500;
+        }
+
+        .terms-modal.active {
+            display: flex;
+        }
+
+        .terms-dialog {
+            width: min(760px, 100%);
+            max-height: min(86vh, 820px);
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-input);
+            border-radius: var(--radius-xl);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+        }
+
+        .terms-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border-input);
+            background-color: var(--bg-input-nav);
+        }
+
+        .terms-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: rgba(0, 242, 254, 0.12);
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .terms-close {
+            margin-left: auto;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .terms-close:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .terms-body {
+            padding: 22px;
+            overflow-y: auto;
+            min-height: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .terms-body h3 {
+            color: var(--text-primary);
+            font-size: 15px;
+            margin: 18px 0 6px;
+        }
+
+        .terms-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .terms-body p {
+            margin-bottom: 10px;
+        }
+
+        .terms-body ul {
+            margin: 0 0 12px 20px;
+        }
+
+        .terms-body li {
+            margin-bottom: 6px;
+        }
+
+        .terms-footer {
+            padding: 16px 22px;
+            border-top: 1px solid var(--border-input);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background-color: var(--bg-input-nav);
+        }
+
+        .terms-link {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .terms-link:hover {
+            filter: brightness(1.15);
+        }
+
+        .terms-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 4px 0 2px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .terms-check input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .terms-check-box {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border-input);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .terms-check-box .material-symbols-rounded {
+            font-size: 16px;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .terms-check input:checked+.terms-check-box {
+            background-color: var(--btn-primary);
+            border-color: var(--btn-primary);
+        }
+
+        .terms-check input:checked+.terms-check-box .material-symbols-rounded {
+            opacity: 1;
+            transform: scale(1);
+            color: #FFFFFF;
+        }
+
+        .terms-check input:focus-visible+.terms-check-box {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
+        }
+
+        .auth-legal {
+            margin-top: 18px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .terms-profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            padding: 14px 0;
+            font: inherit;
+        }
+
+        .terms-arrow {
+            margin-left: auto;
+            color: var(--text-secondary);
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+
+        .terms-profile-btn:hover .terms-arrow {
+            color: var(--accent-cyan);
+            transform: translateX(2px);
+        }
+
+        @media (max-width: 640px) {
+            .terms-modal {
+                padding: 12px;
+            }
+
+            .terms-dialog {
+                max-height: 92vh;
+                border-radius: 18px;
+            }
+
+            .terms-body {
+                padding: 18px;
+            }
+
+            .terms-footer {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .terms-footer .md3-btn-primary {
+                width: 100% !important;
+            }
+        }
+
         /* Adaptación para pantallas medianas: la sidebar pasa a barra superior */
         @media (max-width: 1024px) {
             .dashboard-layout.active {
@@ -1070,14 +1344,14 @@
             </div>
 
             <div class="auth-form-panel">
-                <div class="md3-tabs">
-                    <button type="button" class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')">
-                        <span class="material-symbols-rounded" style="font-size:18px;">login</span>
-                        INICIAR SESIÓN
+                <div class="md3-tabs" role="tablist" aria-label="Acceso a la cuenta">
+                    <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true"
+                        onclick="switchAuthTab('login')">
+                        Iniciar sesión
                     </button>
-                    <button type="button" class="tab-btn" id="tab-register" onclick="switchAuthTab('register')">
-                        <span class="material-symbols-rounded" style="font-size:18px;">person_add</span>
-                        CREAR CUENTA
+                    <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false"
+                        onclick="switchAuthTab('register')">
+                        Crear cuenta
                     </button>
                 </div>
 
@@ -1099,8 +1373,7 @@
                         <p class="text-cyan text-sm" style="text-align:right; cursor:pointer;"
                             onclick="showToast('Código de recuperación enviado')">¿Olvidaste tu contraseña?</p>
                         <button type="submit" class="md3-btn-primary mt-16">
-                            <span class="material-symbols-rounded">login</span>
-                            INICIAR SESIÓN
+                            Iniciar sesión
                         </button>
                     </form>
                 </div>
@@ -1130,12 +1403,30 @@
                             <input type="password" id="reg-password" placeholder=" " required>
                             <label>Contraseña de seguridad</label>
                         </div>
+
+                        <label class="terms-check" for="reg-terms">
+                            <input type="checkbox" id="reg-terms">
+                            <span class="terms-check-box" aria-hidden="true">
+                                <span class="material-symbols-rounded">check</span>
+                            </span>
+                            <span class="text-secondary text-xs">
+                                Acepto los
+                                <span class="terms-link" role="button" tabindex="0"
+                                    onclick="event.preventDefault(); event.stopPropagation(); openTermsModal();">Términos y Condiciones</span>
+                                de la versión web de SEGURIDAD SOS.
+                            </span>
+                        </label>
+
                         <button type="submit" class="md3-btn-primary mt-16">
-                            <span class="material-symbols-rounded">shield</span>
-                            CREAR MI CUENTA SOS
+                            Crear mi cuenta SOS
                         </button>
                     </form>
                 </div>
+
+                <p class="auth-legal text-secondary text-xs">
+                    Al iniciar sesión o crear una cuenta aceptas nuestros
+                    <span class="terms-link" role="button" tabindex="0" onclick="openTermsModal();">Términos y Condiciones</span>.
+                </p>
             </div>
         </div>
     </div>
@@ -1381,9 +1672,125 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="md3-card" style="grid-column:1 / -1;">
+                        <h3 class="section-title">LEGAL</h3>
+                        <button type="button" class="terms-profile-btn" onclick="openTermsModal()">
+                            <span class="material-symbols-rounded text-cyan">gavel</span>
+                            <div>
+                                <div style="font-weight:700;">Términos y Condiciones</div>
+                                <div class="text-secondary text-xs">Versión web · Última actualización: 30/11/2026</div>
+                            </div>
+                            <span class="material-symbols-rounded terms-arrow">chevron_right</span>
+                        </button>
+                    </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- =========================================================
+         MODAL DE TÉRMINOS Y CONDICIONES (VERSIÓN WEB)
+         ========================================================= -->
+    <div id="terms-modal" class="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-title"
+        onclick="handleTermsBackdrop(event)">
+        <div class="terms-dialog">
+            <header class="terms-header">
+                <div class="terms-header-icon">
+                    <span class="material-symbols-rounded">gavel</span>
+                </div>
+                <div>
+                    <h2 id="terms-title" style="font-size:20px;">Términos y Condiciones</h2>
+                    <p class="text-secondary text-xs">Versión Web · Última actualización: 30/11/2026</p>
+                </div>
+                <button type="button" class="icon-btn terms-close" onclick="closeTermsModal()" aria-label="Cerrar">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </header>
+
+            <div class="terms-body">
+                <h3>1. Aceptación de los términos</h3>
+                <p>Al acceder o utilizar el panel web de <strong>SEGURIDAD SOS (VIGÍA SOS)</strong> aceptas estos
+                    Términos y Condiciones. Si no estás de acuerdo, debes abstenerte de usar el servicio. Debes ser
+                    mayor de edad o contar con la autorización de tu representante legal.</p>
+
+                <h3>2. Descripción del servicio web</h3>
+                <p>El panel web permite iniciar sesión, activar alertas SOS, monitorear cámaras asociadas a tu cuenta,
+                    consultar contactos de emergencia y gestionar tu perfil. El servicio se ofrece "tal cual" y puede
+                    variar según el navegador, la conexión a internet y la configuración del equipo.</p>
+
+                <h3>3. Registro, cuenta y seguridad de acceso</h3>
+                <p>Eres responsable de la veracidad de los datos que registres y de mantener la confidencialidad de tu
+                    contraseña. No compartas tus credenciales ni dejes sesiones abiertas en equipos públicos. Notifica
+                    de inmediato cualquier acceso no autorizado a <strong>soporte@vigia.local</strong>.</p>
+
+                <h3>4. Uso permitido y prohibiciones</h3>
+                <p>El panel debe utilizarse únicamente para fines personales y de seguridad legítimos. Queda prohibido:</p>
+                <ul>
+                    <li>Vigilar a personas o propiedades sin su consentimiento o fuera de la ley.</li>
+                    <li>Intentar acceder a cuentas, cámaras, servidores o datos de terceros.</li>
+                    <li>Copiar, modificar, distribuir o realizar ingeniería inversa del software sin autorización.</li>
+                    <li>Enviar alertas falsas o utilizar el servicio para acosar, amenazar o cometer delitos.</li>
+                    <li>Sobrecargar, automatizar o interferir con la disponibilidad del panel web.</li>
+                </ul>
+
+                <h3>5. Cámaras, grabaciones y contenido del usuario</h3>
+                <p>El usuario es responsable de las cámaras que vincule y del contenido que capture. Debes respetar la
+                    privacidad de terceros y las normas sobre videovigilancia de tu jurisdicción. No apuntes cámaras a
+                    propiedades ajenas ni a espacios donde exista una expectativa razonable de privacidad.</p>
+
+                <h3>6. Alertas SOS y servicios de emergencia</h3>
+                <p>Las alertas dependen de la conexión a internet, la ubicación GPS, la disponibilidad de los servidores
+                    y de los servicios de terceros. El panel <strong>no sustituye a los servicios públicos de
+                    emergencia</strong> (911 u otros). Ante un riesgo inmediato, llama directamente a la autoridad
+                    competente.</p>
+
+                <h3>7. Ubicación y datos personales</h3>
+                <p>Para prestar el servicio tratamos datos de identificación, contacto, ubicación y registros de uso.
+                    Estos datos se utilizan para autenticarte, enviar alertas, mostrar el historial y mejorar el
+                    servicio. No vendemos tus datos personales. Puedes solicitar acceso, corrección o eliminación
+                    escribiendo a <strong>soporte@vigia.local</strong>.</p>
+
+                <h3>8. Cookies y almacenamiento local</h3>
+                <p>La versión web puede utilizar cookies y almacenamiento local del navegador para mantener tu sesión,
+                    recordar preferencias y mejorar el rendimiento. Puedes borrar o bloquear estas tecnologías desde la
+                    configuración de tu navegador; algunas funciones podrían dejar de estar disponibles.</p>
+
+                <h3>9. Propiedad intelectual</h3>
+                <p>El nombre, logotipos, diseño, código, textos y demás contenidos de SEGURIDAD SOS son propiedad de sus
+                    titulares. No se concede ninguna licencia distinta a la de utilizar el panel conforme a estos
+                    términos.</p>
+
+                <h3>10. Disponibilidad y limitación de responsabilidad</h3>
+                <p>El servicio puede presentar interrupciones por mantenimiento, fallos de red o causas ajenas a nuestro
+                    control. En la medida permitida por la ley, no somos responsables por daños indirectos, pérdida de
+                    datos, fallos de conectividad o uso indebido del panel. Nada en estos términos limita los derechos
+                    que la ley te reconoce como consumidor.</p>
+
+                <h3>11. Suspensión y cancelación</h3>
+                <p>Podemos suspender o cancelar el acceso si se incumplen estos términos o si existe un riesgo para otros
+                    usuarios. Puedes dejar de usar el servicio y solicitar la eliminación de tu cuenta en cualquier
+                    momento.</p>
+
+                <h3>12. Modificaciones</h3>
+                <p>Podemos actualizar estos Términos y Condiciones. La versión vigente se mostrará en este panel con su
+                    fecha de actualización. El uso continuado después de un cambio implica su aceptación.</p>
+
+                <h3>13. Legislación aplicable y contacto</h3>
+                <p>Estos términos se rigen por la legislación aplicable en la jurisdicción donde opera el servicio.
+                    Para consultas, reclamos o solicitudes sobre tus datos, escribe a
+                    <strong>soporte@vigia.local</strong>.</p>
+            </div>
+
+            <footer class="terms-footer">
+                <p class="text-secondary text-xs">Al usar el panel web aceptas estos Términos y Condiciones.</p>
+                <button type="button" class="md3-btn-primary" style="width:auto; padding:12px 24px;"
+                    onclick="acceptTermsFromModal()">
+                    <span class="material-symbols-rounded">check</span>
+                    ENTENDIDO
+                </button>
+            </footer>
+        </div>
     </div>
 
     <!-- OVERLAY ALERTA SOS -->
@@ -1418,8 +1825,12 @@
         const circumference = 2 * Math.PI * 100;
 
         function switchAuthTab(type) {
-            document.getElementById('tab-login').classList.toggle('active', type === 'login');
-            document.getElementById('tab-register').classList.toggle('active', type === 'register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            tabLogin.classList.toggle('active', type === 'login');
+            tabRegister.classList.toggle('active', type === 'register');
+            tabLogin.setAttribute('aria-selected', type === 'login' ? 'true' : 'false');
+            tabRegister.setAttribute('aria-selected', type === 'register' ? 'true' : 'false');
             document.getElementById('form-login').classList.toggle('active', type === 'login');
             document.getElementById('form-register').classList.toggle('active', type === 'register');
         }
@@ -1447,6 +1858,13 @@
                 if (!phone) { triggerFieldShake('reg-phone'); showToast('Ingresa tu teléfono'); return; }
                 if (!email) { triggerFieldShake('reg-email'); showToast('Ingresa tu correo'); return; }
                 if (!password) { triggerFieldShake('reg-password'); showToast('Ingresa una contraseña'); return; }
+
+                const termsCheckbox = document.getElementById('reg-terms');
+                if (termsCheckbox && !termsCheckbox.checked) {
+                    showToast('Debes aceptar los Términos y Condiciones para crear tu cuenta');
+                    termsCheckbox.focus();
+                    return;
+                }
 
                 try {
                     const resp = await fetch('http://localhost:5000/api/register', {
@@ -1530,6 +1948,8 @@
         function logout() {
             const passInputs = document.querySelectorAll('input[type="password"]');
             passInputs.forEach(i => i.value = '');
+            const regTerms = document.getElementById('reg-terms');
+            if (regTerms) regTerms.checked = false;
             document.getElementById('dashboard-view').classList.remove('active');
             document.getElementById('auth-view').style.display = 'flex';
             showToast('Has cerrado sesión con éxito');
@@ -1544,6 +1964,54 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
         }
+
+        // =========================================================================
+        // TÉRMINOS Y CONDICIONES (VERSIÓN WEB)
+        // =========================================================================
+        let termsTriggerElement = null;
+
+        function openTermsModal() {
+            const modal = document.getElementById('terms-modal');
+            if (!modal) return;
+            termsTriggerElement = document.activeElement;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            const closeBtn = modal.querySelector('.terms-close');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeTermsModal() {
+            const modal = document.getElementById('terms-modal');
+            if (!modal || !modal.classList.contains('active')) return;
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+            if (termsTriggerElement && termsTriggerElement.focus) {
+                termsTriggerElement.focus();
+            }
+            termsTriggerElement = null;
+        }
+
+        function handleTermsBackdrop(event) {
+            if (event.target === event.currentTarget) closeTermsModal();
+        }
+
+        function acceptTermsFromModal() {
+            const checkbox = document.getElementById('reg-terms');
+            if (checkbox) checkbox.checked = true;
+            closeTermsModal();
+            showToast('Términos y Condiciones aceptados');
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                closeTermsModal();
+            }
+            if ((event.key === 'Enter' || event.key === ' ') &&
+                event.target.classList && event.target.classList.contains('terms-link')) {
+                event.preventDefault();
+                openTermsModal();
+            }
+        });
 
         // =========================================================================
         // BOTÓN SOS ESCRITORIO: ESTADOS DE REPOSO, INTERACCIÓN Y ACCIÓN (3s)

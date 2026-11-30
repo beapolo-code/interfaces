@@ -43,11 +43,14 @@ from kivymd.uix.button import MDButton, MDButtonText
 from kivymd.uix.dialog import (
     MDDialog,
     MDDialogButtonContainer,
+    MDDialogContentContainer,
     MDDialogHeadlineText,
     MDDialogSupportingText,
 )
 from kivymd.uix.label import MDIcon, MDLabel
 from kivymd.uix.navigationbar import MDNavigationItem
+from kivymd.uix.scrollview import MDScrollView
+from kivymd.uix.selectioncontrol import MDCheckbox
 from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 
 
@@ -93,6 +96,55 @@ WINDOW_SIZE = DESKTOP_WINDOW_SIZE if VIEW_MODE == "desktop" else MOBILE_WINDOW_S
 
 if platform in ("win", "linux", "macosx"):
     Window.size = WINDOW_SIZE
+
+
+TERMS_MOBILE_TEXT = """
+[b]TÉRMINOS Y CONDICIONES DE USO — APLICACIÓN MÓVIL[/b]
+Última actualización: 30 de noviembre de 2026
+
+[b]1. Aceptación de los términos[/b]
+Al descargar, instalar o usar la aplicación móvil SEGURIDAD SOS (VIGÍA SOS) aceptas estos Términos y Condiciones. Si no estás de acuerdo, no debes usar la aplicación. Debes ser mayor de edad o contar con la autorización de tu representante legal.
+
+[b]2. Descripción del servicio móvil[/b]
+La aplicación permite activar alertas SOS, compartir tu ubicación con contactos de emergencia, visualizar cámaras asociadas a tu cuenta y gestionar contactos. El servicio se presta "tal cual" y puede variar según el dispositivo, la red y la zona geográfica.
+
+[b]3. Cuenta y seguridad[/b]
+Eres responsable de la veracidad de los datos de registro y de mantener la confidencialidad de tu contraseña. No compartas tu cuenta ni tus credenciales. Notifica de inmediato cualquier acceso no autorizado a soporte@vigia.local.
+
+[b]4. Permisos del dispositivo[/b]
+Para funcionar, la app puede solicitar permisos de ubicación, cámara, micrófono, notificaciones y almacenamiento. Puedes revocarlos desde los ajustes de tu dispositivo; sin embargo, algunas funciones (por ejemplo, el envío de GPS o las notificaciones de emergencia) dejarán de operar.
+
+[b]5. Uso responsable y prohibiciones[/b]
+Te comprometes a usar la app únicamente para fines personales y de seguridad legítimos. Queda prohibido:
+• Usarla para vigilar a personas sin su consentimiento o para actividades ilícitas.
+• Intentar acceder a cuentas, cámaras o datos de terceros.
+• Alterar, copiar o distribuir el software sin autorización.
+• Generar alertas falsas o abusar de los servicios de emergencia.
+
+[b]6. Alertas SOS y límites del servicio[/b]
+Las alertas dependen de la batería, la cobertura móvil, el GPS y la disponibilidad de los servicios de terceros. La app NO sustituye a los servicios públicos de emergencia (911 u otros). Ante un riesgo inmediato, llama directamente a la autoridad competente.
+
+[b]7. Datos personales y privacidad[/b]
+Para prestar el servicio tratamos datos de identificación, contacto, ubicación y registros de uso. Estos datos se usan para autenticarte, enviar alertas y mejorar el servicio. No vendemos tus datos. Puedes solicitar acceso, corrección o eliminación escribiendo a soporte@vigia.local.
+
+[b]8. Consumo de datos y batería[/b]
+El uso de GPS, notificaciones y transmisión de video puede consumir datos móviles y batería. Es responsabilidad del usuario contar con un plan de datos y mantener el dispositivo cargado.
+
+[b]9. Actualizaciones y tiendas de aplicaciones[/b]
+Podemos publicar actualizaciones para corregir errores o mejorar funciones. El uso de la app también está sujeto a las condiciones de la tienda de aplicaciones desde la que la descargaste.
+
+[b]10. Propiedad intelectual[/b]
+El nombre, logotipos, diseño, código y contenidos de la app son propiedad de sus titulares. No se concede ninguna licencia distinta a la de usar la aplicación conforme a estos términos.
+
+[b]11. Limitación de responsabilidad[/b]
+En la medida permitida por la ley, no somos responsables por fallos de red, falta de GPS, batería agotada, daños indirectos o por el uso indebido de la app. Nada en estos términos limita los derechos que la ley te reconoce como consumidor.
+
+[b]12. Suspensión y cancelación[/b]
+Podemos suspender o cancelar el acceso si se incumplen estos términos o si existe un riesgo para otros usuarios. Puedes dejar de usar la app y solicitar la eliminación de tu cuenta en cualquier momento.
+
+[b]13. Cambios y contacto[/b]
+Podemos actualizar estos términos; la versión vigente se mostrará en la app con su fecha. El uso continuado después de un cambio implica su aceptación. Dudas o solicitudes: soporte@vigia.local.
+"""
 
 
 KV = '''
@@ -226,6 +278,20 @@ MDScreenManager:
                 text_color: app.text_primary
 
         MDButton:
+            id: drawer_terms_item
+            style: "tonal"
+            theme_width: "Custom"
+            size_hint_x: 1
+            size_hint_y: None
+            height: dp(48)
+            on_release: app.close_nav_drawer(); app.open_terms_dialog()
+
+            MDButtonText:
+                text: "Términos y Condiciones"
+                theme_text_color: "Custom"
+                text_color: app.text_primary
+
+        MDButton:
             id: drawer_logout_item
             style: "tonal"
             theme_width: "Custom"
@@ -289,7 +355,7 @@ MDScreenManager:
 
         MDBoxLayout:
             adaptive_height: True
-            spacing: '10dp'
+            spacing: '0dp'
             padding: [0, '4dp', 0, '8dp']
 
             MDButton:
@@ -298,14 +364,15 @@ MDScreenManager:
                 theme_bg_color: "Custom"
                 theme_width: "Custom"
                 md_bg_color: app.btn_primary if app.auth_tab == 'login' else app.bg_card
+                radius: [20, 0, 0, 20]
                 size_hint_x: .5
                 size_hint_y: None
                 height: '48dp'
                 on_release: app.set_auth_tab('login')
 
                 MDButtonText:
-                    text: "INICIAR SESIÓN"
-                    font_size: '13sp'
+                    text: "Iniciar sesión"
+                    font_size: '14sp'
                     theme_text_color: "Custom"
                     text_color: app.md3_on_primary if app.auth_tab == 'login' else app.text_primary
 
@@ -315,14 +382,15 @@ MDScreenManager:
                 theme_bg_color: "Custom"
                 theme_width: "Custom"
                 md_bg_color: app.btn_primary if app.auth_tab == 'register' else app.bg_card
+                radius: [0, 20, 20, 0]
                 size_hint_x: .5
                 size_hint_y: None
                 height: '48dp'
                 on_release: app.set_auth_tab('register')
 
                 MDButtonText:
-                    text: "CREAR CUENTA"
-                    font_size: '13sp'
+                    text: "Crear cuenta"
+                    font_size: '14sp'
                     theme_text_color: "Custom"
                     text_color: app.md3_on_primary if app.auth_tab == 'register' else app.text_primary
 
@@ -421,15 +489,29 @@ MDScreenManager:
                         md_bg_color: app.btn_primary
                         size_hint_x: 1
                         size_hint_y: None
-                        height: '52dp'
-                        radius: [100, 100, 100, 100]
+                        height: '48dp'
+                        radius: [20, 20, 20, 20]
                         on_release: app.process_auth_submit()
 
                         MDButtonText:
-                            text: "INICIAR SESIÓN"
-                            font_size: '15sp'
+                            text: "Iniciar sesión"
+                            font_size: '14sp'
                             theme_text_color: "Custom"
                             text_color: app.md3_on_primary
+
+                    MDButton:
+                        style: "text"
+                        theme_width: "Custom"
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: '36dp'
+                        on_release: app.open_terms_dialog()
+
+                        MDButtonText:
+                            text: "Términos y Condiciones"
+                            font_size: '12sp'
+                            theme_text_color: "Custom"
+                            text_color: app.accent_cyan
 
                 MDBoxLayout:
                     orientation: 'vertical'
@@ -561,6 +643,43 @@ MDScreenManager:
                             icon_color_normal: app.accent_cyan
                             icon_color_focus: app.accent_cyan
 
+                    MDBoxLayout:
+                        adaptive_height: True
+                        spacing: '8dp'
+                        padding: [0, '4dp', 0, 0]
+
+                        MDCheckbox:
+                            id: reg_terms_check
+                            size_hint: None, None
+                            size: '24dp', '24dp'
+                            pos_hint: {'center_y': .5}
+                            active: app.terms_accepted
+                            color_active: app.accent_cyan
+                            color_inactive: app.border_input
+                            on_active: app.set_terms_accepted(self.active)
+
+                        MDLabel:
+                            text: "Acepto los Términos y Condiciones de la app móvil."
+                            font_style: "Body"
+                            role: "small"
+                            adaptive_height: True
+                            theme_text_color: "Custom"
+                            text_color: app.text_secondary
+
+                    MDButton:
+                        style: "text"
+                        theme_width: "Custom"
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: '36dp'
+                        on_release: app.open_terms_dialog()
+
+                        MDButtonText:
+                            text: "Ver Términos y Condiciones"
+                            font_size: '12sp'
+                            theme_text_color: "Custom"
+                            text_color: app.accent_cyan
+
                     MDButton:
                         style: "filled"
                         theme_bg_color: "Custom"
@@ -568,13 +687,13 @@ MDScreenManager:
                         md_bg_color: app.btn_primary
                         size_hint_x: 1
                         size_hint_y: None
-                        height: '52dp'
-                        radius: [100, 100, 100, 100]
+                        height: '48dp'
+                        radius: [20, 20, 20, 20]
                         on_release: app.process_auth_submit()
 
                         MDButtonText:
-                            text: "CREAR MI CUENTA SOS"
-                            font_size: '15sp'
+                            text: "Crear mi cuenta SOS"
+                            font_size: '14sp'
                             theme_text_color: "Custom"
                             text_color: app.md3_on_primary
 
@@ -1238,6 +1357,23 @@ MDScreenManager:
                         size_hint_y: None
                         height: '48dp'
                         radius: [100, 100, 100, 100]
+                        on_release: app.open_terms_dialog()
+
+                        MDButtonText:
+                            text: "Términos y Condiciones"
+                            font_size: '14sp'
+                            theme_text_color: "Custom"
+                            text_color: app.accent_cyan
+
+                    MDButton:
+                        style: "outlined"
+                        theme_bg_color: "Custom"
+                        theme_width: "Custom"
+                        md_bg_color: app.bg_card
+                        size_hint_x: 1
+                        size_hint_y: None
+                        height: '48dp'
+                        radius: [100, 100, 100, 100]
                         on_release: app.logout()
 
                         MDButtonText:
@@ -1729,6 +1865,7 @@ class ExpressiveApp(MDApp):
     action_blue = ColorProperty(get_color_from_hex('#2563EB'))
 
     auth_tab = StringProperty('login')
+    terms_accepted = BooleanProperty(False)
     user_name = StringProperty('Usuario')
     user_phone_display = StringProperty('Sin registrar')
     camera_filter = StringProperty('all')
@@ -1748,6 +1885,7 @@ class ExpressiveApp(MDApp):
         self._sos_event = None
         self._sos_elapsed = 0.0
         self._deactivate_dialog = None
+        self._terms_dialog = None
 
     def build(self):
         self.title = "Seguridad SOS - Material Design 3 (Vigía DB)"
@@ -2038,6 +2176,85 @@ class ExpressiveApp(MDApp):
     def set_camera_filter(self, filter_name):
         self.camera_filter = filter_name
 
+    def set_terms_accepted(self, accepted):
+        self.terms_accepted = bool(accepted)
+
+    def open_terms_dialog(self):
+        """Abre el documento legal de la versión móvil con desplazamiento."""
+        if self._terms_dialog is None:
+            content = MDBoxLayout(
+                orientation="vertical",
+                size_hint_y=None,
+                height=dp(380),
+            )
+            scroll = MDScrollView(size_hint=(1, 1))
+            terms_label = MDLabel(
+                text=TERMS_MOBILE_TEXT,
+                markup=True,
+                font_style="Body",
+                role="small",
+                adaptive_height=True,
+                size_hint_y=None,
+                theme_text_color="Custom",
+                text_color=self.text_primary,
+            )
+            terms_label.bind(
+                width=lambda instance, value: setattr(
+                    instance, "text_size", (value, None)
+                )
+            )
+            scroll.add_widget(terms_label)
+            content.add_widget(scroll)
+
+            dialog = MDDialog(
+                MDDialogHeadlineText(
+                    text="Términos y Condiciones",
+                    theme_text_color="Custom",
+                    text_color=self.text_primary,
+                ),
+                MDDialogSupportingText(
+                    text="Versión móvil · Última actualización: 30/11/2026",
+                    theme_text_color="Custom",
+                    text_color=self.text_secondary,
+                ),
+                MDDialogContentContainer(
+                    content,
+                    orientation="vertical",
+                    spacing="8dp",
+                ),
+                MDDialogButtonContainer(
+                    Widget(),
+                    MDButton(
+                        MDButtonText(text="Cerrar"),
+                        style="text",
+                        on_release=lambda *args: dialog.dismiss(),
+                    ),
+                    MDButton(
+                        MDButtonText(
+                            text="Aceptar",
+                            theme_text_color="Custom",
+                            text_color=self.md3_on_primary,
+                        ),
+                        style="filled",
+                        theme_bg_color="Custom",
+                        md_bg_color=self.btn_primary,
+                        on_release=lambda *args: self._accept_terms_and_close(dialog),
+                    ),
+                    spacing="8dp",
+                ),
+                theme_bg_color="Custom",
+                md_bg_color=self.bg_card,
+            )
+            self._terms_dialog = dialog
+
+        if not self._terms_dialog._is_open:
+            self._terms_dialog.open()
+
+    def _accept_terms_and_close(self, dialog):
+        self.terms_accepted = True
+        dialog.dismiss()
+        self.show_snackbar("Términos y Condiciones aceptados.")
+
     def process_auth_submit(self):
         auth_screen = self.root.get_screen('auth')
 
@@ -2059,6 +2276,11 @@ class ExpressiveApp(MDApp):
                     return
                 if not password:
                     self.show_snackbar("Por favor ingresa una contraseña.")
+                    return
+                if not self.terms_accepted:
+                    self.show_snackbar(
+                        "Debes aceptar los Términos y Condiciones para crear tu cuenta."
+                    )
                     return
 
                 success, message, user_data = db_manager.register_user(name, email, phone, password)
@@ -2198,6 +2420,7 @@ class ExpressiveApp(MDApp):
         self.user_name = "Usuario"
         self.user_phone_display = "Sin registrar"
         self.new_contact_type = 'other'
+        self.terms_accepted = False
         auth_screen = self.root.get_screen('auth')
         if 'login_password' in auth_screen.ids:
             auth_screen.ids.login_password.text = ""
