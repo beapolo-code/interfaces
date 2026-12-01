@@ -128,6 +128,18 @@ La API quedará en `http://localhost:5000` con rutas:
 * `POST /api/login`
 * `POST /api/sos`
 
+#### Ejecutar la API desde Visual Studio Code
+
+1. Abre la carpeta del proyecto: **Archivo → Abrir carpeta…** y elige `interfaces-main`.
+2. Instala las dependencias una sola vez: **Terminal → Nueva terminal** y ejecuta `pip install -r requirements.txt`.
+3. Con PostgreSQL encendido y el archivo `.env` configurado, pulsa **F5** y elige **Servidor API Vigía SOS (puerto 5000)**.
+4. La terminal integrada debe mostrar `Servidor API Vigía SOS iniciado en http://localhost:5000`.
+5. Para detenerlo, pulsa **Detener** (cuadrado rojo) o **Ctrl + C** en la terminal.
+
+También puedes usar **Terminal → Ejecutar tarea… → Iniciar API Vigia SOS** (o **Ctrl + Shift + B**), o hacer doble clic en `run_api.bat`.
+
+> La configuración de depuración está en `.vscode/launch.json` y `.vscode/tasks.json` (ignorada por Git). Si VS Code no muestra la configuración, instala la extensión **Python** de Microsoft y elige el intérprete con **Ctrl + Shift + P → Python: Select Interpreter**.
+
 ### 2. Versión Web
 
 Con la API en marcha, abre:
