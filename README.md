@@ -54,7 +54,7 @@ La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámar
 * La detección es local y anónima: no identifica personas, no graba ni envía video.
 * **Esqueleto de manos y cuerpo:** una capa `<canvas>` superpuesta al video dibuja los **21 puntos clave de cada mano** y los nodos de **hombros, codos, muñecas y caderas** conectados con líneas de alto contraste. Usa `@mediapipe/tasks-vision` (Pose Landmarker + Hand Landmarker) cargado por CDN y se conecta al mismo stream de la cámara.
 * El botón de **accesibilidad** (junto a los demás controles) activa o desactiva el esqueleto **sin detener la cámara**; la preferencia se guarda en `localStorage`. El botón queda cyan cuando está activo.
-* La superposición respeta el **efecto espejo** (`scaleX(-1)`) del video si se aplica, se alinea con el recorte `object-fit: cover` y se limpia al pausar, ocultar la pestaña, cambiar de pantalla o detener la cámara.
+* La superposición respeta el **efecto espejo** (`scaleX(-1)`) del video si se aplica, se alinea con el recorte `object-fit: cover`, se redimensiona y sigue visible en **pantalla completa**, y se limpia al pausar, ocultar la pestaña, cambiar de pantalla o detener la cámara.
 * La **primera activación descarga los modelos** desde el CDN de MediaPipe (requiere internet). Después, la inferencia ocurre en el dispositivo y el video nunca se envía. Si no hay GPU disponible, MediaPipe usa CPU automáticamente (menos fotogramas por segundo).
 * El dispositivo se libera al detener la cámara, al salir de *Mis Cámaras*, al ocultar la pestaña o al cerrar/abandonar la página.
 * El video se procesa localmente: no se graba ni se envía al servidor.

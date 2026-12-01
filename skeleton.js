@@ -304,10 +304,13 @@ class SkeletonOverlay {
             this.video.readyState >= 2;
     }
 
-    /* Si la tarjeta no está visible (otra pestaña/pantalla), no se infiere nada. */
+    /* Si la tarjeta no está visible (otra pestaña/pantalla), no se infiere nada.
+       No se usa offsetParent porque en pantalla completa el contenedor pasa a
+       position: fixed y offsetParent devuelve null aunque sí sea visible. */
     isHidden() {
-        return !this.feed || this.feed.offsetParent === null ||
-            this.feed.clientWidth === 0 || this.feed.clientHeight === 0;
+        if (!this.feed) return true;
+        if (this.feed.clientWidth === 0 || this.feed.clientHeight === 0) return true;
+        return this.feed.getClientRects().length === 0;
     }
 
     tick() {
