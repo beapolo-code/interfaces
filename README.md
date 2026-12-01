@@ -47,7 +47,8 @@ La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámar
 * La cámara **no se activa sola**: el usuario debe pulsar **Habilitar cámara** y aceptar el cuadro de permiso nativo del navegador.
 * Estados cubiertos: `idle`, `requesting`, `active`, `denied` y `error`, con mensajes claros para permiso bloqueado, cámara inexistente o cámara ocupada por otra app.
 * Controles de la tarjeta: **cambiar cámara**, **pantalla completa** y **detener cámara**.
-* **Detección de movimiento sospechoso:** activa por defecto al encender la cámara. Compara fotogramas localmente cada ~220 ms; cuando el cambio supera el umbral, muestra una alerta roja «Movimiento sospechoso», resalta el borde del video y suma el evento al contador.
+* **Detección y seguimiento de movimiento:** activa por defecto al encender la cámara. Analiza fotogramas localmente cada ~120 ms y dibuja **recuadros cyan sobre las zonas en movimiento** (hasta 5 focos), que se actualizan siguiendo lo que se desplaza frente a la cámara.
+* Cuando el movimiento supera el umbral, muestra una alerta roja «Movimiento sospechoso», resalta el borde del video, cambia los recuadros a rojo y suma el evento al contador.
 * El botón de detección permite **pausarla o reactivarla** sin apagar la cámara. Hay un enfriamiento de 8 segundos entre alertas para evitar saturación y se descartan los cambios globales de iluminación.
 * La detección es local y anónima: no identifica personas, no graba ni envía video.
 * El dispositivo se libera al detener la cámara, al salir de *Mis Cámaras*, al ocultar la pestaña o al cerrar/abandonar la página.

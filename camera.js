@@ -50,6 +50,7 @@
         this.motionIcon = root.querySelector('[data-camera-motion-icon]');
         this.motionAlert = root.querySelector('[data-camera-motion-alert]');
         this.motionCount = root.querySelector('[data-camera-motion-count]');
+        this.motionBoxes = root.querySelector('[data-camera-motion-boxes]');
 
         this.stream = null;
         this.deviceId = null;
@@ -66,6 +67,7 @@
         this.motionPrev = null;
         this.motionWarmupUntil = 0;
         this.motionCooldownUntil = 0;
+        this.motionBoxesHoldUntil = 0;
         this.lastResolution = '';
 
         if (!this.video || !this.gate || !this.startBtn) return;
@@ -310,8 +312,8 @@
 
     DeviceCamera.prototype.liveMeta = function () {
         return 'En vivo' + this.lastResolution + (this.motionEnabled
-            ? ' · Detección de movimiento activa'
-            : ' · Detección de movimiento pausada');
+            ? ' · Seguimiento de movimiento activo'
+            : ' · Seguimiento de movimiento pausado');
     };
 
     DeviceCamera.prototype.refreshMotionButton = function () {
@@ -342,7 +344,7 @@
 
         if (this.motionTimer) return;
         var self = this;
-        this.motionTimer = setInterval(function () { self.analyzeFrame(); }, 220);
+        this.motionTimer = setInterval(function () { self.analyzeFrame(); }, 120);
     };
 
     DeviceCamera.prototype.haltMotion = function () {
@@ -357,6 +359,7 @@
         this.motionPrev = null;
         this.root.classList.remove('motion-alert');
         if (this.motionAlert) this.motionAlert.hidden = true;
+        this.clearMotionBoxes();
         this.refreshMotionButton();
     };
 
@@ -380,13 +383,21 @@
         if (!video || video.readyState < 2 || video.paused || video.ended) return;
 
         try {
-            var width = 96;
-            var height = 72;
-            if (!this.motionCanvas) {
+            var videoWidth = video.videoWidth || 1280;
+            var videoHeight = video.videoHeight || 720;
+            var width = 128;
+            var height = Math.max(48, Math.round(width * videoHeight / videoWidth));
+
+            if (!this.motionCanvas || this.motionCanvas.width !== width || this.motionCanvas.height !== height) {
                 this.motionCanvas = document.createElement('canvas');
                 this.motionCanvas.width = width;
                 this.motionCanvas.height = height;
                 this.motionCtx = this.motionCanvas.getContext('2d', { willReadFrequently: true });
+                if (this.motionBoxes) {
+                    this.motionBoxes.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+                }
+                this.motionPrev = null;
+                this.motionWarmupUntil = Date.now() + 600;
             }
 
             this.motionCtx.drawImage(video, 0, 0, width, height);
@@ -402,29 +413,146 @@
             this.motionPrev = frame;
             if (!previous) return;
 
-            var changed = 0;
-            var total = width * height;
-            for (var i = 0; i < frame.length; i += 4) {
-                var delta = Math.abs(frame[i] - previous[i]) +
-                    Math.abs(frame[i + 1] - previous[i + 1]) +
-                    Math.abs(frame[i + 2] - previous[i + 2]);
-                if (delta > 90) changed++;
-            }
-
-            var ratio = changed / total;
+            var result = this.detectRegions(frame, previous, width, height);
 
             // Un cambio de iluminación afecta casi toda la imagen: se ignora.
-            if (ratio > 0.6) {
+            if (result.ratio > 0.6) {
                 this.motionWarmupUntil = now + 700;
+                this.clearMotionBoxes();
                 return;
             }
 
-            if (ratio >= this.motionThreshold && now >= this.motionCooldownUntil) {
-                this.triggerMotion(ratio);
+            if (result.regions.length) {
+                this.motionBoxesHoldUntil = now + 500;
+                this.renderMotionBoxes(result.regions, width, height);
+            } else if (now > this.motionBoxesHoldUntil) {
+                this.clearMotionBoxes();
+            }
+
+            if (result.ratio >= this.motionThreshold && now >= this.motionCooldownUntil) {
+                this.triggerMotion(result.ratio);
             }
         } catch (error) {
             /* Si el navegador no permite leer el fotograma, se omite el análisis. */
         }
+    };
+
+    DeviceCamera.prototype.detectRegions = function (frame, previous, width, height) {
+        var cell = 8;
+        var cols = Math.ceil(width / cell);
+        var rows = Math.ceil(height / cell);
+        var counts = new Uint16Array(cols * rows);
+        var changed = 0;
+        var x;
+        var y;
+
+        for (y = 0; y < height; y++) {
+            var rowCell = Math.floor(y / cell) * cols;
+            for (x = 0; x < width; x++) {
+                var i = (y * width + x) * 4;
+                var delta = Math.abs(frame[i] - previous[i]) +
+                    Math.abs(frame[i + 1] - previous[i + 1]) +
+                    Math.abs(frame[i + 2] - previous[i + 2]);
+                if (delta > 90) {
+                    changed++;
+                    counts[rowCell + Math.floor(x / cell)]++;
+                }
+            }
+        }
+
+        // Cada celda necesita al menos 4 píxeles alterados para contar como movimiento.
+        var mask = new Uint8Array(cols * rows);
+        for (var c = 0; c < mask.length; c++) {
+            if (counts[c] >= 4) mask[c] = 1;
+        }
+
+        var visited = new Uint8Array(cols * rows);
+        var regions = [];
+
+        for (var start = 0; start < mask.length; start++) {
+            if (!mask[start] || visited[start]) continue;
+
+            var stack = [start];
+            visited[start] = 1;
+            var minCol = cols;
+            var maxCol = -1;
+            var minRow = rows;
+            var maxRow = -1;
+            var size = 0;
+
+            while (stack.length) {
+                var current = stack.pop();
+                var cx = current % cols;
+                var cy = Math.floor(current / cols);
+                size++;
+                if (cx < minCol) minCol = cx;
+                if (cx > maxCol) maxCol = cx;
+                if (cy < minRow) minRow = cy;
+                if (cy > maxRow) maxRow = cy;
+
+                for (var dy = -1; dy <= 1; dy++) {
+                    for (var dx = -1; dx <= 1; dx++) {
+                        if (!dx && !dy) continue;
+                        var nx = cx + dx;
+                        var ny = cy + dy;
+                        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+                        var neighbor = ny * cols + nx;
+                        if (mask[neighbor] && !visited[neighbor]) {
+                            visited[neighbor] = 1;
+                            stack.push(neighbor);
+                        }
+                    }
+                }
+            }
+
+            if (size < 2) continue;
+            regions.push({
+                x: minCol * cell,
+                y: minRow * cell,
+                width: Math.min((maxCol - minCol + 1) * cell, width - minCol * cell),
+                height: Math.min((maxRow - minRow + 1) * cell, height - minRow * cell),
+                size: size
+            });
+        }
+
+        regions.sort(function (a, b) { return b.size - a.size; });
+        return {
+            ratio: changed / (width * height),
+            regions: regions.slice(0, 5)
+        };
+    };
+
+    DeviceCamera.prototype.renderMotionBoxes = function (regions, width, height) {
+        var svg = this.motionBoxes;
+        if (!svg) return;
+
+        var viewBox = '0 0 ' + width + ' ' + height;
+        if (svg.getAttribute('viewBox') !== viewBox) svg.setAttribute('viewBox', viewBox);
+
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        for (var i = 0; i < regions.length; i++) {
+            var region = regions[i];
+            if (region.width < 8 || region.height < 8) continue;
+            var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', region.x);
+            rect.setAttribute('y', region.y);
+            rect.setAttribute('width', region.width);
+            rect.setAttribute('height', region.height);
+            rect.setAttribute('rx', 1.5);
+            rect.setAttribute('ry', 1.5);
+            rect.setAttribute('class', 'camera-motion-box');
+            svg.appendChild(rect);
+        }
+
+        svg.hidden = false;
+    };
+
+    DeviceCamera.prototype.clearMotionBoxes = function () {
+        this.motionBoxesHoldUntil = 0;
+        if (!this.motionBoxes) return;
+        while (this.motionBoxes.firstChild) this.motionBoxes.removeChild(this.motionBoxes.firstChild);
+        this.motionBoxes.hidden = true;
     };
 
     DeviceCamera.prototype.triggerMotion = function (ratio) {
