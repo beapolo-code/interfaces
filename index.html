@@ -1019,6 +1019,35 @@
             stroke: var(--sos-red);
         }
 
+        .camera-track-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: var(--radius-pill);
+            background-color: rgba(10, 14, 36, 0.72);
+            border: 1px solid rgba(0, 242, 254, 0.35);
+            color: var(--accent-cyan);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .camera-track-badge[hidden] {
+            display: none;
+        }
+
+        .camera-track-badge .live-dot {
+            width: 6px;
+            height: 6px;
+            margin-right: 0;
+        }
+
         .camera-motion-alert .material-symbols-rounded {
             font-size: 16px;
         }
@@ -1571,6 +1600,9 @@
                                 <span class="live-dot" data-camera-dot hidden></span>
                                 <span data-camera-badge-text>CÁMARA DEL DISPOSITIVO</span>
                             </span>
+                            <span class="camera-track-badge" data-camera-track-badge hidden>
+                                <span class="live-dot"></span>SEGUIMIENTO ACTIVO
+                            </span>
                             <video data-camera-video autoplay playsinline muted
                                 aria-label="Vista en vivo de la cámara del dispositivo"></video>
                             <svg class="camera-motion-boxes" data-camera-motion-boxes viewBox="0 0 128 72"
@@ -1879,7 +1911,7 @@
         </div>
     </div>
 
-    <script src="camera.js"></script>
+    <script src="camera.js?v=5"></script>
     <script>
         let sosInterval = null;
         let sosElapsed = 0;

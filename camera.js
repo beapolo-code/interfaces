@@ -51,6 +51,7 @@
         this.motionAlert = root.querySelector('[data-camera-motion-alert]');
         this.motionCount = root.querySelector('[data-camera-motion-count]');
         this.motionBoxes = root.querySelector('[data-camera-motion-boxes]');
+        this.trackBadge = root.querySelector('[data-camera-track-badge]');
 
         this.stream = null;
         this.deviceId = null;
@@ -324,6 +325,7 @@
         }
         this.motionBtn.classList.toggle('motion-on', active);
         this.motionBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (this.trackBadge) this.trackBadge.hidden = !active;
         var label = active
             ? 'Desactivar detección de movimiento'
             : 'Activar detección de movimiento';

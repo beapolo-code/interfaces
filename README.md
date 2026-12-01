@@ -48,6 +48,7 @@ La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámar
 * Estados cubiertos: `idle`, `requesting`, `active`, `denied` y `error`, con mensajes claros para permiso bloqueado, cámara inexistente o cámara ocupada por otra app.
 * Controles de la tarjeta: **cambiar cámara**, **pantalla completa** y **detener cámara**.
 * **Detección y seguimiento de movimiento:** activa por defecto al encender la cámara. Analiza fotogramas localmente cada ~120 ms y dibuja **recuadros cyan sobre las zonas en movimiento** (hasta 5 focos), que se actualizan siguiendo lo que se desplaza frente a la cámara.
+* Cuando el seguimiento está activo se muestra el indicador **«SEGUIMIENTO ACTIVO»** en la esquina del video; si lo pausas, desaparece junto con los recuadros.
 * Cuando el movimiento supera el umbral, muestra una alerta roja «Movimiento sospechoso», resalta el borde del video, cambia los recuadros a rojo y suma el evento al contador.
 * El botón de detección permite **pausarla o reactivarla** sin apagar la cámara. Hay un enfriamiento de 8 segundos entre alertas para evitar saturación y se descartan los cambios globales de iluminación.
 * La detección es local y anónima: no identifica personas, no graba ni envía video.
