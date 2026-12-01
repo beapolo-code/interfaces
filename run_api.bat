@@ -5,7 +5,7 @@ cd /d "%~dp0"
 echo ========================================================
 echo Iniciando Servidor API Vigia SOS con PostgreSQL
 echo Puerto: 5000 (http://localhost:5000)
-echo Base de Datos: Diseno de Interfaz (PostgreSQL 5432)
+echo Base de Datos: vigia_sos (PostgreSQL 5432)
 echo ========================================================
 echo.
 

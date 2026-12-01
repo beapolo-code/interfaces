@@ -160,3 +160,30 @@ Para probar la API sin navegador:
 curl http://localhost:5000/api/status
 curl http://localhost:5000/api/cameras
 ```
+
+---
+
+## 🧪 Solución de problemas: no puedo crear cuenta o iniciar sesión
+
+1. **Copia la configuración de la base de datos.** Debe existir un archivo `.env` en la raíz con las credenciales correctas de PostgreSQL:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Ajusta `DB_PASSWORD` con la contraseña real del usuario `postgres`. Sin este archivo, `DB_PASSWORD` queda vacío y todas las operaciones de registro/login fallan.
+
+2. **Inicia la API antes de usar la web.** La versión web consulta `http://localhost:5000`:
+
+   ```powershell
+   python api_server.py
+   # o: run_api.bat
+   ```
+
+   Deja esa ventana abierta. Comprueba el estado en `http://localhost:5000/api/status`; debe responder `"database_connected": true`.
+
+3. **Verifica PostgreSQL.** El servicio debe estar activo y la base `vigia_sos` debe existir (se crea con `python database/reset_database.py`). Si el puerto 5432 está ocupado por otra instalación, ajusta `DB_PORT` en `.env`.
+
+4. **Revisa el mensaje de la app.** Si el permiso o los datos no son válidos, la interfaz muestra el motivo exacto en el toast; si la API no responde, la web permite entrar en **modo local**, pero la cuenta no se guarda en PostgreSQL.
+
+> Si ya habías bloqueado el permiso de cámara, ábrelo desde el candado de la barra de direcciones → Permisos → Cámara → Permitir.
