@@ -46,15 +46,19 @@ La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámar
 
 * La cámara **no se activa sola**: el usuario debe pulsar **Habilitar cámara** y aceptar el cuadro de permiso nativo del navegador.
 * Estados cubiertos: `idle`, `requesting`, `active`, `denied` y `error`, con mensajes claros para permiso bloqueado, cámara inexistente o cámara ocupada por otra app.
-* Controles de la tarjeta: **cambiar cámara**, **pantalla completa** y **detener cámara**.
+* Controles de la tarjeta: **esqueleto de manos y cuerpo**, **detección de movimiento**, **cambiar cámara**, **pantalla completa** y **detener cámara**.
 * **Detección y seguimiento de movimiento:** activa por defecto al encender la cámara. Analiza fotogramas localmente cada ~120 ms y dibuja **recuadros cyan sobre las zonas en movimiento** (hasta 5 focos), que se actualizan siguiendo lo que se desplaza frente a la cámara.
 * Cuando el seguimiento está activo se muestra el indicador **«SEGUIMIENTO ACTIVO»** en la esquina del video; si lo pausas, desaparece junto con los recuadros.
 * Cuando el movimiento supera el umbral, muestra una alerta roja «Movimiento sospechoso», resalta el borde del video, cambia los recuadros a rojo y suma el evento al contador.
 * El botón de detección permite **pausarla o reactivarla** sin apagar la cámara. Hay un enfriamiento de 8 segundos entre alertas para evitar saturación y se descartan los cambios globales de iluminación.
 * La detección es local y anónima: no identifica personas, no graba ni envía video.
+* **Esqueleto de manos y cuerpo:** una capa `<canvas>` superpuesta al video dibuja los **21 puntos clave de cada mano** y los nodos de **hombros, codos, muñecas y caderas** conectados con líneas de alto contraste. Usa `@mediapipe/tasks-vision` (Pose Landmarker + Hand Landmarker) cargado por CDN y se conecta al mismo stream de la cámara.
+* El botón de **accesibilidad** (junto a los demás controles) activa o desactiva el esqueleto **sin detener la cámara**; la preferencia se guarda en `localStorage`. El botón queda cyan cuando está activo.
+* La superposición respeta el **efecto espejo** (`scaleX(-1)`) del video si se aplica, se alinea con el recorte `object-fit: cover` y se limpia al pausar, ocultar la pestaña, cambiar de pantalla o detener la cámara.
+* La **primera activación descarga los modelos** desde el CDN de MediaPipe (requiere internet). Después, la inferencia ocurre en el dispositivo y el video nunca se envía. Si no hay GPU disponible, MediaPipe usa CPU automáticamente (menos fotogramas por segundo).
 * El dispositivo se libera al detener la cámara, al salir de *Mis Cámaras*, al ocultar la pestaña o al cerrar/abandonar la página.
 * El video se procesa localmente: no se graba ni se envía al servidor.
-* El controlador es `camera.js` y se comparte entre la web móvil (`index.html`) y el panel de escritorio (`web/index.html`, enlazado como `../camera.js`).
+* Los controladores son `camera.js` (cámara y movimiento) y `skeleton.js` (esqueleto con MediaPipe); se comparten entre la web móvil (`index.html`) y el panel de escritorio (`web/index.html`, enlazados como `../camera.js` y `../skeleton.js`).
 * La cámara solo funciona en **contexto seguro**: `localhost`, `127.0.0.1` o HTTPS. Abrir el archivo con `file://` funciona en Chrome, pero si la app se sirve por red se necesita HTTPS.
 
 ---
@@ -96,6 +100,7 @@ DISE-O-DE-INTERFAZ-main/
 ├── db_manager.py             # Conexión, auth y registro de SOS
 ├── index.html                # Shell web móvil (bottom-nav + SOS)
 ├── camera.js                 # Cámara real del dispositivo (getUserMedia + permisos)
+├── skeleton.js               # Esqueleto de manos y cuerpo (MediaPipe Tasks Vision)
 ├── styles.css                # Tokens MD3 sincronizados
 ├── main.py                   # App KivyMD en tamaño escritorio/web (1280x800)
 ├── run_api.bat               # Lanzador de la API
