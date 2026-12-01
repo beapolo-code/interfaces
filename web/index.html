@@ -961,6 +961,107 @@
             color: var(--text-primary);
         }
 
+        /* Cámara real del dispositivo */
+        .cameras-grid .live-camera {
+            grid-column: 1 / -1;
+        }
+
+        .cameras-grid .live-camera .camera-feed {
+            height: 320px;
+        }
+
+        .live-camera .camera-feed {
+            height: 210px;
+            overflow: hidden;
+        }
+
+        .live-camera video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background-color: #000000;
+            display: none;
+            z-index: 1;
+        }
+
+        .live-camera.is-active video {
+            display: block;
+        }
+
+        .live-camera.is-active .camera-gate {
+            display: none;
+        }
+
+        .camera-gate {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 14px 18px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(10, 14, 36, 0.55), rgba(10, 14, 36, 0.92));
+        }
+
+        .camera-gate-icon {
+            font-size: 32px;
+            color: var(--accent-cyan);
+        }
+
+        .camera-gate[data-state="denied"] .camera-gate-icon,
+        .camera-gate[data-state="error"] .camera-gate-icon {
+            color: var(--sos-red);
+        }
+
+        .camera-gate strong {
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .camera-gate p {
+            margin: 0;
+            max-width: 320px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .camera-gate .camera-gate-note {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .camera-gate .md3-btn-primary {
+            width: auto;
+            height: 40px;
+            min-height: 40px;
+            padding: 0 18px;
+            margin-top: 4px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .camera-gate .md3-btn-primary:hover {
+            transform: none;
+        }
+
+        .camera-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .camera-actions[hidden],
+        .live-dot[hidden] {
+            display: none;
+        }
+
         .icon-btn {
             background: none;
             border: none;
@@ -1566,9 +1667,9 @@
                 <div class="cameras-header">
                     <div class="md3-chip-group">
                         <button type="button" class="md3-chip active" onclick="filterCameras('all', this)">Todas
-                            (3)</button>
+                            (4)</button>
                         <button type="button" class="md3-chip" onclick="filterCameras('online', this)">En línea
-                            (2)</button>
+                            (3)</button>
                         <button type="button" class="md3-chip" onclick="filterCameras('recording', this)">Grabando
                             (1)</button>
                     </div>
@@ -1580,6 +1681,48 @@
                 </div>
 
                 <div class="cameras-grid">
+                    <!-- Cámara real del dispositivo: solicita permiso al navegador -->
+                    <div class="md3-card camera-item online live-camera stagger-1" data-vigia-camera>
+                        <div class="camera-feed">
+                            <span class="status-badge">
+                                <span class="live-dot" data-camera-dot hidden></span>
+                                <span data-camera-badge-text>CÁMARA DEL DISPOSITIVO</span>
+                            </span>
+                            <video data-camera-video autoplay playsinline muted
+                                aria-label="Vista en vivo de la cámara del dispositivo"></video>
+                            <div class="camera-gate" data-camera-gate data-state="idle">
+                                <span class="material-symbols-rounded camera-gate-icon">videocam</span>
+                                <strong data-camera-title>Habilita tu cámara</strong>
+                                <p data-camera-message>Para ver el video en vivo, permite el acceso cuando el navegador lo
+                                    solicite.</p>
+                                <button type="button" class="md3-btn-primary" data-camera-start>Habilitar cámara</button>
+                                <p class="camera-gate-note" data-camera-note>El video se procesa en tu dispositivo y no se
+                                    graba ni se envía.</p>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-weight:700;">Cámara de este dispositivo</div>
+                                <div class="text-secondary text-xs" data-camera-meta aria-live="polite">Permiso
+                                    pendiente</div>
+                            </div>
+                            <div class="camera-actions" data-camera-actions hidden>
+                                <button type="button" class="icon-btn text-cyan" data-camera-switch
+                                    aria-label="Cambiar cámara" title="Cambiar cámara">
+                                    <span class="material-symbols-rounded">cameraswitch</span>
+                                </button>
+                                <button type="button" class="icon-btn text-cyan" data-camera-fullscreen
+                                    aria-label="Pantalla completa" title="Pantalla completa">
+                                    <span class="material-symbols-rounded">fullscreen</span>
+                                </button>
+                                <button type="button" class="icon-btn text-cyan" data-camera-stop
+                                    aria-label="Detener cámara" title="Detener cámara">
+                                    <span class="material-symbols-rounded">videocam_off</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="md3-card camera-item online stagger-1">
                         <div class="camera-feed">
                             <span class="status-badge"><span class="live-dot"></span>EN LÍNEA • CAM 01</span>
@@ -1817,6 +1960,7 @@
         <span id="toast-text">Notificación</span>
     </div>
 
+    <script src="../camera.js"></script>
     <script>
         let sosInterval = null;
         let sosElapsed = 0;
@@ -1924,6 +2068,11 @@
         }
 
         function switchView(viewName) {
+            // Libera la cámara real cuando el usuario sale de "Mis Cámaras".
+            if (viewName !== 'cameras' && window.VigiaCamera) {
+                window.VigiaCamera.stopAll();
+            }
+
             document.querySelectorAll('.view-section').forEach(v => {
                 v.classList.remove('active');
             });

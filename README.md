@@ -14,7 +14,7 @@ Este proyecto contiene dos plataformas:
 1. **Iniciar Sesión:** Correo electrónico y contraseña.
 2. **Crear Cuenta:** Nombre, teléfono, correo y contraseña.
 3. **Inicio (Alerta SOS):** Saludo, botón central SOS con pulsado sostenido de 3 segundos y anillo de progreso, acceso directo a cámaras y botón de alerta inmediata.
-4. **Mis Cámaras:** Grilla de monitoreo con chips (*Todas*, *En línea*, *Grabando*) y relojes sincronizados.
+4. **Mis Cámaras:** Grilla de monitoreo con chips (*Todas*, *En línea*, *Grabando*), relojes sincronizados y acceso a la **cámara real del dispositivo** con permiso del navegador.
 5. **Mi Perfil:** Datos del usuario, estado GPS y cierre de sesión.
 
 ---
@@ -40,6 +40,17 @@ Los nombres anteriores (`--bg-main`, `--btn-primary`, `--accent-cyan`, etc.) se 
 * Ambas acciones abren el overlay de emergencia, muestran un toast y envían `POST /api/sos`.
 * En KivyMD 2.0.0 el botón de la pestaña `nav_sos` tiene `140dp` de alto y llama a `app.activate_sos_overlay()`.
 * El `MDNavigationDrawer` incluye siempre un item **Alerta SOS** (icono `warning`, color Error) que cierra el drawer, navega a `nav_sos` y dispara la alerta; también hay un botón SOS visible en la cabecera y en la `MDTopAppBar` de cámaras.
+
+### Cámara del dispositivo (versión web)
+La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámara real mediante `navigator.mediaDevices.getUserMedia`:
+
+* La cámara **no se activa sola**: el usuario debe pulsar **Habilitar cámara** y aceptar el cuadro de permiso nativo del navegador.
+* Estados cubiertos: `idle`, `requesting`, `active`, `denied` y `error`, con mensajes claros para permiso bloqueado, cámara inexistente o cámara ocupada por otra app.
+* Controles de la tarjeta: **cambiar cámara**, **pantalla completa** y **detener cámara**.
+* El dispositivo se libera al detener la cámara, al salir de *Mis Cámaras*, al ocultar la pestaña o al cerrar/abandonar la página.
+* El video se procesa localmente: no se graba ni se envía al servidor.
+* El controlador es `camera.js` y se comparte entre la web móvil (`index.html`) y el panel de escritorio (`web/index.html`, enlazado como `../camera.js`).
+* La cámara solo funciona en **contexto seguro**: `localhost`, `127.0.0.1` o HTTPS. Abrir el archivo con `file://` funciona en Chrome, pero si la app se sirve por red se necesita HTTPS.
 
 ---
 
@@ -79,6 +90,7 @@ DISE-O-DE-INTERFAZ-main/
 ├── api_server.py             # API REST en :5000
 ├── db_manager.py             # Conexión, auth y registro de SOS
 ├── index.html                # Shell web móvil (bottom-nav + SOS)
+├── camera.js                 # Cámara real del dispositivo (getUserMedia + permisos)
 ├── styles.css                # Tokens MD3 sincronizados
 ├── main.py                   # App KivyMD en tamaño escritorio/web (1280x800)
 ├── run_api.bat               # Lanzador de la API
@@ -139,6 +151,7 @@ También puedes forzar el tamaño con `python main.py --mobile` o `python mobile
 python -m py_compile db_manager.py api_server.py main.py mobile/db_manager.py mobile/main.py database/reset_database.py
 node --check app.js
 node --check web/app.js
+node --check camera.js
 ```
 
 Para probar la API sin navegador:
