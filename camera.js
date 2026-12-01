@@ -46,11 +46,27 @@
         this.meta = root.querySelector('[data-camera-meta]');
         this.badgeText = root.querySelector('[data-camera-badge-text]');
         this.dot = root.querySelector('[data-camera-dot]');
+        this.motionBtn = root.querySelector('[data-camera-motion]');
+        this.motionIcon = root.querySelector('[data-camera-motion-icon]');
+        this.motionAlert = root.querySelector('[data-camera-motion-alert]');
+        this.motionCount = root.querySelector('[data-camera-motion-count]');
 
         this.stream = null;
         this.deviceId = null;
         this.facingMode = 'environment';
         this.busy = false;
+
+        this.motionEnabled = true;
+        this.motionThreshold = 0.04;
+        this.motionEvents = 0;
+        this.motionTimer = null;
+        this.motionAlertTimer = null;
+        this.motionCanvas = null;
+        this.motionCtx = null;
+        this.motionPrev = null;
+        this.motionWarmupUntil = 0;
+        this.motionCooldownUntil = 0;
+        this.lastResolution = '';
 
         if (!this.video || !this.gate || !this.startBtn) return;
 
@@ -59,6 +75,7 @@
         if (this.stopBtn) this.stopBtn.addEventListener('click', function () { self.stop(true); });
         if (this.switchBtn) this.switchBtn.addEventListener('click', function () { self.switch(); });
         if (this.fullscreenBtn) this.fullscreenBtn.addEventListener('click', function () { self.fullscreen(); });
+        if (this.motionBtn) this.motionBtn.addEventListener('click', function () { self.toggleMotion(); });
 
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) self.stop(false);
@@ -128,6 +145,7 @@
 
     DeviceCamera.prototype.showDenied = function (message) {
         this.root.classList.remove('is-active');
+        this.haltMotion();
         this.video.style.display = 'none';
         this.actions.hidden = true;
         this.setGate(
@@ -142,6 +160,7 @@
 
     DeviceCamera.prototype.showError = function (message) {
         this.root.classList.remove('is-active');
+        this.haltMotion();
         this.video.style.display = 'none';
         this.actions.hidden = true;
         this.setGate(
@@ -224,12 +243,14 @@
         var resolution = settings.width && settings.height
             ? ' · ' + settings.width + '×' + settings.height
             : '';
-        this.setMeta('En vivo' + resolution);
+        this.lastResolution = resolution;
+        this.setMeta(this.liveMeta());
 
         var playPromise = this.video.play();
         if (playPromise && playPromise.catch) playPromise.catch(function () {});
 
         this.refreshSwitch();
+        this.startMotion();
     };
 
     DeviceCamera.prototype.refreshSwitch = function () {
@@ -287,6 +308,161 @@
         this.stream = null;
     };
 
+    DeviceCamera.prototype.liveMeta = function () {
+        return 'En vivo' + this.lastResolution + (this.motionEnabled
+            ? ' · Detección de movimiento activa'
+            : ' · Detección de movimiento pausada');
+    };
+
+    DeviceCamera.prototype.refreshMotionButton = function () {
+        if (!this.motionBtn) return;
+        var active = this.motionEnabled && !!this.stream;
+        if (this.motionIcon) {
+            this.motionIcon.textContent = active ? 'motion_sensor_active' : 'motion_sensor_idle';
+        }
+        this.motionBtn.classList.toggle('motion-on', active);
+        this.motionBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        var label = active
+            ? 'Desactivar detección de movimiento'
+            : 'Activar detección de movimiento';
+        this.motionBtn.setAttribute('aria-label', label);
+        this.motionBtn.title = label;
+    };
+
+    DeviceCamera.prototype.startMotion = function () {
+        if (!this.stream || !this.motionEnabled) {
+            this.refreshMotionButton();
+            return;
+        }
+
+        this.motionPrev = null;
+        this.motionWarmupUntil = Date.now() + 1200;
+        this.motionCooldownUntil = Date.now() + 1200;
+        this.refreshMotionButton();
+
+        if (this.motionTimer) return;
+        var self = this;
+        this.motionTimer = setInterval(function () { self.analyzeFrame(); }, 220);
+    };
+
+    DeviceCamera.prototype.haltMotion = function () {
+        if (this.motionTimer) {
+            clearInterval(this.motionTimer);
+            this.motionTimer = null;
+        }
+        if (this.motionAlertTimer) {
+            clearTimeout(this.motionAlertTimer);
+            this.motionAlertTimer = null;
+        }
+        this.motionPrev = null;
+        this.root.classList.remove('motion-alert');
+        if (this.motionAlert) this.motionAlert.hidden = true;
+        this.refreshMotionButton();
+    };
+
+    DeviceCamera.prototype.toggleMotion = function () {
+        this.motionEnabled = !this.motionEnabled;
+        if (this.motionEnabled) {
+            this.startMotion();
+            if (this.motionAlert) this.motionAlert.hidden = true;
+            this.root.classList.remove('motion-alert');
+        } else {
+            this.haltMotion();
+        }
+        if (this.stream) this.setMeta(this.liveMeta());
+        this.refreshMotionButton();
+    };
+
+    DeviceCamera.prototype.analyzeFrame = function () {
+        if (!this.stream || !this.motionEnabled) return;
+
+        var video = this.video;
+        if (!video || video.readyState < 2 || video.paused || video.ended) return;
+
+        try {
+            var width = 96;
+            var height = 72;
+            if (!this.motionCanvas) {
+                this.motionCanvas = document.createElement('canvas');
+                this.motionCanvas.width = width;
+                this.motionCanvas.height = height;
+                this.motionCtx = this.motionCanvas.getContext('2d', { willReadFrequently: true });
+            }
+
+            this.motionCtx.drawImage(video, 0, 0, width, height);
+            var frame = this.motionCtx.getImageData(0, 0, width, height).data;
+            var now = Date.now();
+
+            if (now < this.motionWarmupUntil) {
+                this.motionPrev = frame;
+                return;
+            }
+
+            var previous = this.motionPrev;
+            this.motionPrev = frame;
+            if (!previous) return;
+
+            var changed = 0;
+            var total = width * height;
+            for (var i = 0; i < frame.length; i += 4) {
+                var delta = Math.abs(frame[i] - previous[i]) +
+                    Math.abs(frame[i + 1] - previous[i + 1]) +
+                    Math.abs(frame[i + 2] - previous[i + 2]);
+                if (delta > 90) changed++;
+            }
+
+            var ratio = changed / total;
+
+            // Un cambio de iluminación afecta casi toda la imagen: se ignora.
+            if (ratio > 0.6) {
+                this.motionWarmupUntil = now + 700;
+                return;
+            }
+
+            if (ratio >= this.motionThreshold && now >= this.motionCooldownUntil) {
+                this.triggerMotion(ratio);
+            }
+        } catch (error) {
+            /* Si el navegador no permite leer el fotograma, se omite el análisis. */
+        }
+    };
+
+    DeviceCamera.prototype.triggerMotion = function (ratio) {
+        var self = this;
+        this.motionEvents++;
+        this.motionCooldownUntil = Date.now() + 8000;
+
+        this.root.classList.add('motion-alert');
+        if (this.motionAlert) this.motionAlert.hidden = false;
+        if (this.motionCount) this.motionCount.textContent = String(this.motionEvents);
+
+        this.setBadge('MOVIMIENTO DETECTADO', true);
+        this.setMeta('Movimiento sospechoso · Evento ' + this.motionEvents);
+
+        if (this.motionAlertTimer) clearTimeout(this.motionAlertTimer);
+        this.motionAlertTimer = setTimeout(function () {
+            self.clearMotionAlert();
+        }, 6000);
+
+        try {
+            document.dispatchEvent(new CustomEvent('vigia:motion', {
+                detail: { camera: this, events: this.motionEvents, ratio: ratio }
+            }));
+        } catch (error) {
+            /* CustomEvent no disponible en navegadores muy antiguos. */
+        }
+    };
+
+    DeviceCamera.prototype.clearMotionAlert = function () {
+        this.motionAlertTimer = null;
+        this.root.classList.remove('motion-alert');
+        if (this.motionAlert) this.motionAlert.hidden = true;
+        if (this.stream) {
+            this.setBadge('EN VIVO • CÁMARA DEL DISPOSITIVO', true);
+            this.setMeta(this.liveMeta());
+        }
+    };
+
     DeviceCamera.prototype.stop = function (userInitiated) {
         if (!this.stream) {
             if (userInitiated) this.resetIdle();
@@ -299,6 +475,7 @@
         this.video.style.display = 'none';
         this.root.classList.remove('is-active');
         this.actions.hidden = true;
+        this.haltMotion();
         this.setBadge('CÁMARA DEL DISPOSITIVO', false);
 
         if (userInitiated) {

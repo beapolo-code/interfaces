@@ -14,7 +14,7 @@ Este proyecto contiene dos plataformas:
 1. **Iniciar Sesión:** Correo electrónico y contraseña.
 2. **Crear Cuenta:** Nombre, teléfono, correo y contraseña.
 3. **Inicio (Alerta SOS):** Saludo, botón central SOS con pulsado sostenido de 3 segundos y anillo de progreso, acceso directo a cámaras y botón de alerta inmediata.
-4. **Mis Cámaras:** Grilla de monitoreo con chips (*Todas*, *En línea*, *Grabando*), relojes sincronizados y acceso a la **cámara real del dispositivo** con permiso del navegador.
+4. **Mis Cámaras:** Grilla de monitoreo con chips (*Todas*, *En línea*, *Grabando*), relojes sincronizados y **cámara real del dispositivo con detección de movimiento sospechoso**.
 5. **Mi Perfil:** Datos del usuario, estado GPS y cierre de sesión.
 
 ---
@@ -47,6 +47,9 @@ La pantalla **Mis Cámaras** incluye una tarjeta adicional conectada a la cámar
 * La cámara **no se activa sola**: el usuario debe pulsar **Habilitar cámara** y aceptar el cuadro de permiso nativo del navegador.
 * Estados cubiertos: `idle`, `requesting`, `active`, `denied` y `error`, con mensajes claros para permiso bloqueado, cámara inexistente o cámara ocupada por otra app.
 * Controles de la tarjeta: **cambiar cámara**, **pantalla completa** y **detener cámara**.
+* **Detección de movimiento sospechoso:** activa por defecto al encender la cámara. Compara fotogramas localmente cada ~220 ms; cuando el cambio supera el umbral, muestra una alerta roja «Movimiento sospechoso», resalta el borde del video y suma el evento al contador.
+* El botón de detección permite **pausarla o reactivarla** sin apagar la cámara. Hay un enfriamiento de 8 segundos entre alertas para evitar saturación y se descartan los cambios globales de iluminación.
+* La detección es local y anónima: no identifica personas, no graba ni envía video.
 * El dispositivo se libera al detener la cámara, al salir de *Mis Cámaras*, al ocultar la pestaña o al cerrar/abandonar la página.
 * El video se procesa localmente: no se graba ni se envía al servidor.
 * El controlador es `camera.js` y se comparte entre la web móvil (`index.html`) y el panel de escritorio (`web/index.html`, enlazado como `../camera.js`).
